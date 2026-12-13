@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026–2027 Federal Income &amp; OBBBA Senior Tax Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Federal Income &amp; Senior Tax Calculator</h1>
+      <p class="subtitle">
+        Models Social Security provisional income, OBBBA senior bonus deduction phaseouts, ordinary tax brackets, and preferential LTCG/qualified dividend stacking for <strong>2026</strong> and <strong>2027</strong>.
+      </p>
+    </header>
+
+    <main class="grid-layout">
+      <!-- LEFT PANEL: INPUTS -->
+      <section class="card input-card">
+        <h2>Taxpayer Profile &amp; Income Inputs</h2>
+
+        <form id="taxForm" onsubmit="event.preventDefault(); runCalculation();">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taxYear">Tax Year</label>
+              <select id="taxYear">
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="filingStatus">Filing Status</label>
+              <select id="filingStatus">
+                <option value="Married_filing_jointly" selected>Married Filing Jointly</option>
+                <option value="Single">Single</option>
+                <option value="Head_of_household">Head of Household</option>
+                <option value="Married_filing_separately">Married Filing Separately</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="age65Count">Individuals Age 65+</label>
+              <select id="age65Count">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="blindCount">Individuals Blind</label>
+              <select id="blindCount">
+                <option value="0" selected>0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="form-group">
+            <label for="ordinaryIncome">Ordinary Income ($)</label>
+            <span class="hint">Wages, pensions, IRA/401(k) distributions, Roth conversions, taxable interest</span>
+            <input type="number" id="ordinaryIncome" value="85000" min="0" step="500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ssBenefits">Social Security Benefits ($)</label>
+            <span class="hint">Gross annual SSA-1099 benefits</span>
+            <input type="number" id="ssBenefits" value="90000" min="0" step="500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ltcgQdiv">Qualified Dividends &amp; Long-Term Capital Gains ($)</label>
+            <span class="hint">Taxed at preferential 0% / 15% / 20% stacked rates</span>
+            <input type="number" id="ltcgQdiv" value="10000" min="0" step="500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="taxExemptInterest">Tax-Exempt Interest ($)</label>
+            <span class="hint">Municipal bond interest (included in SS provisional income)</span>
+            <input type="number" id="taxExemptInterest" value="600" min="0" step="100" required />
+          </div>
+
+          <button type="submit" class="btn-primary">Calculate Federal Tax</button>
+        </form>
+      </section>
+
+      <!-- RIGHT PANEL: RESULTS -->
+      <section class="results-column">
+        <!-- KPI SUMMARY CARDS -->
+        <div class="kpi-grid">
+          <div class="kpi-card highlight">
+            <span class="kpi-label">Total Federal Tax</span>
+            <span class="kpi-value" id="kpiTotalTax">$0.00</span>
+            <span class="kpi-sub" id="kpiEffectiveRate">Effective Rate on AGI: 0.00%</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Adjusted Gross Income (AGI)</span>
+            <span class="kpi-value" id="kpiAgi">$0.00</span>
+            <span class="kpi-sub" id="kpiTaxableSS">Taxable SS: $0.00 (0.0%)</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Total Deductions</span>
+            <span class="kpi-value" id="kpiDeduction">$0.00</span>
+            <span class="kpi-sub" id="kpiSeniorBonus">OBBBA Senior Bonus: $0.00</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Marginal Tax Rates</span>
+            <span class="kpi-value" id="kpiMarginal">0.0% / 0.0%</span>
+            <span class="kpi-sub">Ordinary / LTCG Rate</span>
+          </div>
+        </div>
+
+        <!-- DETAILED LINE-BY-LINE BREAKDOWN -->
+        <div class="card">
+          <h2>Step-by-Step Tax Calculation Breakdown</h2>
+          <table class="breakdown-table">
+            <tbody>
+              <tr>
+                <td>Ordinary Income</td>
+                <td class="num" id="rowOrdInc">$0.00</td>
+              </tr>
+              <tr>
+                <td>Qualified Dividends &amp; LTCG</td>
+                <td class="num" id="rowLtcgInc">$0.00</td>
+              </tr>
+              <tr>
+                <td>Taxable Social Security Benefits <span class="badge" id="badgeSSPct">0.0%</span></td>
+                <td class="num" id="rowTaxableSS">$0.00</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td><strong>Adjusted Gross Income (AGI)</strong></td>
+                <td class="num"><strong id="rowAgi">$0.00</strong></td>
+              </tr>
+              <tr>
+                <td>Base Standard Deduction</td>
+                <td class="num" id="rowBaseDed">$0.00</td>
+              </tr>
+              <tr>
+                <td>Age 65+ &amp; Blind Add-On Deduction</td>
+                <td class="num" id="rowAgeDed">$0.00</td>
+              </tr>
+              <tr>
+                <td>Net OBBBA Senior Bonus Deduction (after 6% phaseout)</td>
+                <td class="num" id="rowSeniorDed">$0.00</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td><strong>Total Deductions</strong></td>
+                <td class="num"><strong id="rowTotalDed">$0.00</strong></td>
+              </tr>
+              <tr class="subtotal-row">
+                <td><strong>Total Taxable Income</strong></td>
+                <td class="num"><strong id="rowTotalTaxable">$0.00</strong></td>
+              </tr>
+              <tr>
+                <td>&nbsp;&nbsp;• Ordinary Taxable Income Layer</td>
+                <td class="num" id="rowOrdTaxable">$0.00</td>
+              </tr>
+              <tr>
+                <td>&nbsp;&nbsp;• Preferential LTCG / Qualified Dividends Layer</td>
+                <td class="num" id="rowPrefTaxable">$0.00</td>
+              </tr>
+              <tr>
+                <td>Ordinary Income Tax</td>
+                <td class="num" id="rowOrdTax">$0.00</td>
+              </tr>
+              <tr>
+                <td>LTCG &amp; Qualified Dividends Tax</td>
+                <td class="num" id="rowLtcgTax">$0.00</td>
+              </tr>
+              <tr class="total-row">
+                <td><strong>Total Federal Income Tax</strong></td>
+                <td class="num"><strong id="rowTotalTax">$0.00</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- MULTI-SCENARIO COMPARISON TABLE -->
+    <section class="card comparison-section">
+      <div class="section-header">
+        <div>
+          <h2>Multi-Scenario Comparison Table</h2>
+          <p class="subtitle">Compares your selected inputs against benchmark ordinary income levels ($85k, $120k, $250k, $850k) using the same Social Security, LTCG, and deduction settings.</p>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th class="num">Ordinary Inc.</th>
+              <th class="num">Taxable SS</th>
+              <th class="num">AGI</th>
+              <th class="num">Total Ded.</th>
+              <th class="num">Taxable Inc.</th>
+              <th class="num">Ord. Tax</th>
+              <th class="num">LTCG Tax</th>
+              <th class="num">Total Tax</th>
+              <th class="num">Ord. Marg.</th>
+              <th class="num">LTCG Marg.</th>
+              <th class="num">Eff. Rate</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>For educational and tax-planning estimation purposes only. Uses 2026 and 2027 IRS inflation-adjusted brackets (Rev. Proc. 2026-35) and OBBBA senior bonus rules.</p>
+    </footer>
+  </div>
+
+  <script src="calculator.js"></script>
+</body>
+</html>
