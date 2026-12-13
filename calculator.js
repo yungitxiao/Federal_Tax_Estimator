@@ -207,7 +207,25 @@ function formatPercent(val) {
   return val.toFixed(2) + "%";
 }
 
+function enforceFilingStatusLimits() {
+  const filingStatus = document.getElementById("filingStatus").value;
+  const isSingleOrHoh = (filingStatus === "Single" || filingStatus === "Head_of_household");
+
+  ["age65Count", "blindCount"].forEach((id) => {
+    const selectEl = document.getElementById(id);
+    const optionTwo = selectEl.querySelector('option[value="2"]');
+
+    if (isSingleOrHoh) {
+      if (optionTwo) optionTwo.disabled = true;
+      if (selectEl.value === "2") selectEl.value = "1";
+    } else {
+      if (optionTwo) optionTwo.disabled = false;
+    }
+  });
+}
+
 function runCalculation() {
+  enforceFilingStatusLimits();
   const taxYear = parseInt(document.getElementById("taxYear").value, 10);
   const filingStatus = document.getElementById("filingStatus").value;
   const age65Count = parseInt(document.getElementById("age65Count").value, 10);
