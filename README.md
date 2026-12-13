@@ -1,8 +1,3 @@
----
-
-### 4. `README.md`
-
-```markdown
 # 2026–2027 Federal Income & OBBBA Senior Tax Calculator
 
 A zero-dependency, client-side web calculator built with vanilla HTML, CSS, and JavaScript for modeling U.S. federal income taxes across **2026** and **2027**.
