@@ -17,10 +17,10 @@ const TAX_DATA = {
       Married_filing_separately: { base: 16100, ageBlindAddOn: 1650, seniorBonus: 0, phaseoutStart: 0, phaseoutRate: 0.00 }
     },
     ltcgThresholds: {
-      Married_filing_jointly:,
-      Single:,
-      Head_of_household:,
-      Married_filing_separately: [49450, 306850]
+      Married_filing_jointly: new Array(98900, 613700),
+      Single: new Array(49450, 545500),
+      Head_of_household: new Array(66200, 579600),
+      Married_filing_separately: new Array(49450, 306850)
     }
   },
   2027: {
@@ -40,10 +40,10 @@ const TAX_DATA = {
       Married_filing_separately: { base: 16600, ageBlindAddOn: 1700, seniorBonus: 0, phaseoutStart: 0, phaseoutRate: 0.00 }
     },
     ltcgThresholds: {
-      Married_filing_jointly:,
-      Single:,
-      Head_of_household:,
-      Married_filing_separately: [51050, 316800]
+      Married_filing_jointly: new Array(102100, 633600),
+      Single: new Array(51050, 563200),
+      Head_of_household: new Array(68350, 598400),
+      Married_filing_separately: new Array(51050, 316800)
     }
   }
 };
@@ -264,7 +264,7 @@ function runCalculation() {
   document.getElementById("rowTotalTax").textContent = formatCurrency(res.totalTax);
 
   // Build Multi-Scenario Comparison Table
-  const benchmarkIncomes =;
+  const benchmarkIncomes = new Array(85000, 120000, 250000, 850000);
   const scenarios = [{ label: "Your Input", inc: ordinaryIncome, isUser: true }];
 
   for (const bInc of benchmarkIncomes) {
