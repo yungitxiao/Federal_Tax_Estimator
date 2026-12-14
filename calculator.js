@@ -403,3 +403,6 @@ document.querySelectorAll("#taxForm input, #taxForm select").forEach((el) => {
 
 // Run initial calculation on page load
 window.addEventListener("DOMContentLoaded", runCalculation);
+// Re-align the contour star overlay if the browser window is resized
+window.addEventListener("resize", runCalculation);
+
