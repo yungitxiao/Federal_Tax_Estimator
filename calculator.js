@@ -285,42 +285,114 @@ function runCalculation() {
   document.getElementById("rowLtcgTax").textContent = formatCurrency(res.ltcgTax);
   document.getElementById("rowTotalTax").textContent = formatCurrency(res.totalTax);
 
-  // Build Multi-Scenario Comparison Table
-  const benchmarkIncomes = new Array(85000, 120000, 250000, 850000);
-  const scenarios = [{ label: "Your Input", inc: ordinaryIncome, isUser: true }];
+   // Update Social Security Contour Map & Star Overlay
+  updateContourOverlay(filingStatus, ordinaryIncome + ltcgQdiv + taxExemptInterest, ssBenefits, res.taxableSS, res.ssTaxablePct);
+}
 
-  for (const bInc of benchmarkIncomes) {
-    if (bInc !== ordinaryIncome) {
-      scenarios.push({ label: `Benchmark ($${(bInc / 1000).toFixed(0)}k)`, inc: bInc, isUser: false });
+function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+  let rot = (Math.PI / 2) * 3;
+  let step = Math.PI / spikes;
+
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerRadius);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
+    rot += step;
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#FFD60A";
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = "#000000";
+  ctx.stroke();
+}
+
+function updateContourOverlay(filingStatus, provOtherIncome, ssBenefits, taxableSS, ssTaxablePct) {
+  const isMfj = filingStatus === "Married_filing_jointly";
+  const pctSrc = isMfj ? "ss_pct_mfj.png" : "ss_pct_single.png";
+  const dolSrc = isMfj ? "ss_dol_mfj.png" : "ss_dol_single.png";
+
+  const titleEl = document.getElementById("contourTitle");
+  if (titleEl) {
+    titleEl.textContent = isMfj
+      ? "Social Security Taxability Contour Map (Married Filing Jointly)"
+      : "Social Security Taxability Contour Map (Single / Head of Household)";
+  }
+
+  const pairs = [
+    { imgId: "imgPctContour", canvasId: "canvasPctOverlay", src: pctSrc, label: `Taxable: ${ssTaxablePct.toFixed(1)}%` },
+    { imgId: "imgDolContour", canvasId: "canvasDolOverlay", src: dolSrc, label: `Taxable: ${formatCurrency(taxableSS)}` }
+  ];
+
+  // Plot area fractions measured from your Matplotlib PNGs (x: $0-$160k, y: $0-$120k)
+  const plotLeft = 0.124;
+  const plotRight = 0.808;
+  const plotTop = 0.052;
+  const plotBottom = 0.908;
+
+  pairs.forEach(({ imgId, canvasId, src, label }) => {
+    const img = document.getElementById(imgId);
+    const canvas = document.getElementById(canvasId);
+    if (!img || !canvas) return;
+
+    const render = () => {
+      const w = img.clientWidth;
+      const h = img.clientHeight;
+      if (!w || !h) return;
+
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+
+      // Clamp coordinates to chart range ($0-$160k x, $0-$120k y)
+      const clampedX = Math.max(0, Math.min(160000, provOtherIncome));
+      const clampedY = Math.max(0, Math.min(120000, ssBenefits));
+
+      const px = w * (plotLeft + (clampedX / 160000) * (plotRight - plotLeft));
+      const py = h * (plotBottom - (clampedY / 120000) * (plotBottom - plotTop));
+
+      // Draw gold star
+      drawStar(ctx, px, py, 5, 9, 4.2);
+
+      // Draw callout pill box (flip left/down if near top or right edge)
+      const line1 = `($${Math.round(provOtherIncome).toLocaleString()}, $${Math.round(ssBenefits).toLocaleString()})`;
+      const line2 = label;
+
+      ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      const boxW = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + 14;
+      const boxH = 34;
+
+      let boxX = px + 10;
+      let boxY = py - boxH - 8;
+      if (boxX + boxW > w * plotRight) boxX = px - boxW - 10;
+      if (boxY < h * plotTop) boxY = py + 12;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(line1, boxX + 7, boxY + 14);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillText(line2, boxX + 7, boxY + 28);
+    };
+
+    if (img.getAttribute("src") !== src) {
+      img.onload = render;
+      img.setAttribute("src", src);
+    } else if (img.complete) {
+      render();
+    } else {
+      img.onload = render;
     }
-  }
-
-  scenarios.sort((a, b) => a.inc - b.inc);
-
-  const tbody = document.getElementById("comparisonBody");
-  tbody.innerHTML = "";
-
-  for (const sc of scenarios) {
-    const sRes = evaluateScenario({ ...baseParams, ordinaryIncome: sc.inc });
-    const tr = document.createElement("tr");
-    if (sc.isUser) tr.classList.add("active-scenario");
-
-    tr.innerHTML = `
-      <td>${sc.label}</td>
-      <td class="num">${formatCurrency(sRes.ordinaryIncome)}</td>
-      <td class="num">${formatCurrency(sRes.taxableSS)}</td>
-      <td class="num">${formatCurrency(sRes.agi)}</td>
-      <td class="num">${formatCurrency(sRes.ded.total)}</td>
-      <td class="num">${formatCurrency(sRes.totalTaxableIncome)}</td>
-      <td class="num">${formatCurrency(sRes.ordTax)}</td>
-      <td class="num">${formatCurrency(sRes.ltcgTax)}</td>
-      <td class="num"><strong>${formatCurrency(sRes.totalTax)}</strong></td>
-      <td class="num">${sRes.ordMarginal.toFixed(0)}%</td>
-      <td class="num">${sRes.ltcgMarginal.toFixed(0)}%</td>
-      <td class="num">${formatPercent(sRes.effectiveRate)}</td>
-    `;
-    tbody.appendChild(tr);
-  }
+  });
 }
 
 // Auto-recalculate whenever any dropdown or input changes
