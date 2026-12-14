@@ -178,6 +178,7 @@ function evaluateScenario(params) {
 
   const totalTax = round2(ordResult.tax + ltcgResult.tax);
   const effectiveRate = agi > 0 ? (totalTax / agi) * 100 : 0.0;
+  const effectiveRateTaxable = totalTaxableIncome > 0 ? (totalTax / totalTaxableIncome) * 100 : 0.0;
 
   return {
     ordinaryIncome,
@@ -195,7 +196,8 @@ function evaluateScenario(params) {
     ltcgTax: ltcgResult.tax,
     ltcgMarginal: ltcgResult.marginalRate * 100,
     totalTax,
-    effectiveRate
+    effectiveRate,
+    effectiveRateTaxable
   };
 }
 
@@ -261,7 +263,8 @@ function runCalculation() {
   document.getElementById("kpiSeniorBonus").textContent = `OBBBA Senior Bonus: ${formatCurrency(res.ded.netSeniorBonus)}`;
 
   document.getElementById("kpiMarginal").textContent = `${res.ordMarginal.toFixed(0)}% / ${res.ltcgMarginal.toFixed(0)}%`;
-
+  document.getElementById("kpiEffectivePair").textContent = `${res.effectiveRate.toFixed(2)}% / ${res.effectiveRateTaxable.toFixed(2)}%`;
+  
   // Update Detailed Breakdown Table
   document.getElementById("rowOrdInc").textContent = formatCurrency(res.ordinaryIncome);
   document.getElementById("rowLtcgInc").textContent = formatCurrency(res.ltcgQdiv);
