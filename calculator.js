@@ -226,6 +226,7 @@ function enforceFilingStatusLimits() {
 
 function runCalculation() {
   enforceFilingStatusLimits();
+  
   const taxYear = parseInt(document.getElementById("taxYear").value, 10);
   const filingStatus = document.getElementById("filingStatus").value;
   const age65Count = parseInt(document.getElementById("age65Count").value, 10);
