@@ -193,35 +193,27 @@
       </section>
     </main>
 
-    <!-- MULTI-SCENARIO COMPARISON TABLE -->
-    <section class="card comparison-section">
+    <!-- SOCIAL SECURITY TAXABILITY CONTOUR MAPS -->
+    <section class="card contour-section">
       <div class="section-header">
         <div>
-          <h2>Multi-Scenario Comparison Table</h2>
-          <p class="subtitle">Compares your selected inputs against benchmark ordinary income levels ($85k, $120k, $250k, $850k) using the same Social Security, LTCG, and deduction settings.</p>
+          <h2 id="contourTitle">Social Security Taxability Contour Map (Married Filing Jointly)</h2>
+          <p class="subtitle">
+            Gold star shows your live position at <strong>(Other Income + Tax-Exempt Interest, Social Security Benefit)</strong>. Automatically switches between Married Filing Jointly and Single / Head of Household thresholds.
+          </p>
         </div>
       </div>
 
-      <div class="table-responsive">
-        <table class="comparison-table">
-          <thead>
-            <tr>
-              <th>Scenario</th>
-              <th class="num">Ordinary Inc.</th>
-              <th class="num">Taxable SS</th>
-              <th class="num">AGI</th>
-              <th class="num">Total Ded.</th>
-              <th class="num">Taxable Inc.</th>
-              <th class="num">Ord. Tax</th>
-              <th class="num">LTCG Tax</th>
-              <th class="num">Total Tax</th>
-              <th class="num">Ord. Marg.</th>
-              <th class="num">LTCG Marg.</th>
-              <th class="num">Eff. Rate</th>
-            </tr>
-          </thead>
-          <tbody id="comparisonBody"></tbody>
-        </table>
+      <div class="contour-grid">
+        <div class="contour-wrapper">
+          <img id="imgPctContour" src="ss_pct_mfj.png" alt="Taxable Social Security Percentage Contour" />
+          <canvas id="canvasPctOverlay"></canvas>
+        </div>
+
+        <div class="contour-wrapper">
+          <img id="imgDolContour" src="ss_dol_mfj.png" alt="Taxable Social Security Dollar Contour" />
+          <canvas id="canvasDolOverlay"></canvas>
+        </div>
       </div>
     </section>
 
