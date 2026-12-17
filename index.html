@@ -66,25 +66,25 @@
           <div class="form-group">
             <label for="ordinaryIncome">Ordinary Income ($)</label>
             <span class="hint">Wages, pensions, IRA/401(k) distributions, Roth conversions, taxable interest</span>
-            <input type="number" id="ordinaryIncome" value="85000" min="0" step="500" required />
+            <input type="text" id="ordinaryIncome" value="85000" min="0" step="500" required />
           </div>
 
           <div class="form-group">
             <label for="ssBenefits">Social Security Benefits ($)</label>
             <span class="hint">Gross annual SSA-1099 benefits</span>
-            <input type="number" id="ssBenefits" value="90000" min="0" step="500" required />
+            <input type="text" id="ssBenefits" value="90000" min="0" step="500" required />
           </div>
 
           <div class="form-group">
             <label for="ltcgQdiv">Qualified Dividends &amp; Long-Term Capital Gains ($)</label>
             <span class="hint">Taxed at preferential 0% / 15% / 20% stacked rates</span>
-            <input type="number" id="ltcgQdiv" value="10000" min="0" step="500" required />
+            <input type="text" id="ltcgQdiv" value="10000" min="0" step="500" required />
           </div>
 
           <div class="form-group">
             <label for="taxExemptInterest">Tax-Exempt Interest ($)</label>
             <span class="hint">Municipal bond interest (included in SS provisional income)</span>
-            <input type="number" id="taxExemptInterest" value="600" min="0" step="100" required />
+            <input type="text" id="taxExemptInterest" value="600" min="0" step="100" required />
           </div>
 
           <button type="submit" class="btn-primary">Calculate Federal Tax</button>
