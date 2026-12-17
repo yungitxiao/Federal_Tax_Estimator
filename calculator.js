@@ -234,10 +234,11 @@ function runCalculation() {
   const age65Count = parseInt(document.getElementById("age65Count").value, 10);
   const blindCount = parseInt(document.getElementById("blindCount").value, 10);
 
-  const ordinaryIncome = Math.max(0, parseFloat(document.getElementById("ordinaryIncome").value) || 0);
-  const ssBenefits = Math.max(0, parseFloat(document.getElementById("ssBenefits").value) || 0);
-  const ltcgQdiv = Math.max(0, parseFloat(document.getElementById("ltcgQdiv").value) || 0);
-  const taxExemptInterest = Math.max(0, parseFloat(document.getElementById("taxExemptInterest").value) || 0);
+  const ordinaryIncome = getNumericInput("ordinaryIncome");
+  const ssBenefits = getNumericInput("ssBenefits");
+  const ltcgQdiv = getNumericInput("ltcgQdiv");
+  const taxExemptInterest = getNumericInput("taxExemptInterest");
+
 
   const baseParams = {
     taxYear,
@@ -396,13 +397,22 @@ function updateContourOverlay(filingStatus, provOtherIncome, ssBenefits, taxable
 }
 
 // Auto-recalculate whenever any dropdown or input changes
-document.querySelectorAll("#taxForm input, #taxForm select").forEach((el) => {
+// Format initial values and auto-format + recalculate on every keystroke
+document.querySelectorAll(".money-input").forEach((el) => {
+  formatMoneyInput(el);
+  el.addEventListener("input", () => {
+    formatMoneyInput(el);
+    runCalculation();
+  });
+});
+
+document.querySelectorAll("#taxForm input:not(.money-input), #taxForm select").forEach((el) => {
   el.addEventListener("input", runCalculation);
   el.addEventListener("change", runCalculation);
 });
 
-// Run initial calculation on page load
-window.addEventListener("DOMContentLoaded", runCalculation);
-// Re-align the contour star overlay if the browser window is resized
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".money-input").forEach(formatMoneyInput);
+  runCalculation();
+});
 window.addEventListener("resize", runCalculation);
-
