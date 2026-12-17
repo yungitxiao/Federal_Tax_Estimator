@@ -226,6 +226,18 @@ function enforceFilingStatusLimits() {
   });
 }
 
+function formatMoneyInput(input) {
+  const digitsOnly = String(input.value).replace(/[^\d]/g, "");
+  input.value = digitsOnly === "" ? "" : Number(digitsOnly).toLocaleString("en-US");
+}
+
+function getNumericInput(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const cleaned = String(el.value).replace(/,/g, "");
+  return Math.max(0, parseFloat(cleaned) || 0);
+}
+
 function runCalculation() {
   enforceFilingStatusLimits();
   
